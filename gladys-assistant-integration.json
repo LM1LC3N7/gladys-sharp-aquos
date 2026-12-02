@@ -1,177 +1,97 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Sharp AQUOS",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Sharp AQUOS TVs, local: power, volume, mute, input and channel.",
+    "fr": "Téléviseurs Sharp AQUOS en local : marche, volume, sourdine, entrée, chaîne."
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "version": "0.1.0",
+  "docker_image": "ghcr.io/lm1lc3n7/gladys-sharp-aquos:0.1.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/LM1LC3N7/gladys-sharp-aquos/main/cover.png",
+  "categories": ["multimedia"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your Sharp AQUOS TVs, on your local network",
+        "fr": "Vos téléviseurs Sharp AQUOS, sur votre réseau local"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Power, volume, mute, input and channel of each Sharp AQUOS TV, through its IP control (TCP port 10002), without any cloud. On the TV, turn IP control on in the network settings (Control setup / IP control) and give the TV a fixed IP address in your router, then type it below: the TV appears in the Discovery tab. To power the TV on from Gladys, press \"Enable power on from Gladys\" below once while the TV is on. The volume set from Gladys never goes above the cap below; Power off and Mute are never blocked by the cap or the configuration. Never tested with a real TV. Unofficial integration, not affiliated with Sharp.",
+        "fr": "Marche, volume, sourdine, entrée et chaîne de chaque téléviseur Sharp AQUOS, par son contrôle IP (port TCP 10002), sans aucun cloud. Sur le téléviseur, activez le contrôle IP dans les réglages réseau (Réglage de commande / Contrôle IP) et donnez-lui une adresse IP fixe dans votre box, puis saisissez-la ci-dessous : le téléviseur apparaît dans l'onglet Découverte. Pour l'allumer depuis Gladys, appuyez une fois sur « Autoriser l'allumage depuis Gladys » ci-dessous pendant qu'il est allumé. Le volume réglé depuis Gladys ne dépasse jamais le plafond ci-dessous ; Éteindre et Couper le son ne sont jamais bloqués par le plafond ni par la configuration. Jamais testé avec un vrai téléviseur. Intégration non officielle, sans lien avec Sharp."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/LM1LC3N7/gladys-sharp-aquos/blob/main/docs/fr.md",
+          "label": { "en": "Guide (French)", "fr": "Guide (français)" }
+        },
+        {
+          "url": "https://github.com/LM1LC3N7/gladys-sharp-aquos/blob/main/docs/en.md",
+          "label": { "en": "Guide (English)", "fr": "Guide (anglais)" }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
+      "key": "addresses",
+      "type": "string",
+      "label": { "en": "IP addresses of the TVs", "fr": "Adresses IP des téléviseurs" },
       "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+        "en": "Separated by commas, for example 192.168.1.50, 192.168.1.51 (port 10002 by default, or 192.168.1.50:10008 if you changed the port on the TV).",
+        "fr": "Séparées par des virgules, par exemple 192.168.1.50, 192.168.1.51 (port 10002 par défaut, ou 192.168.1.50:10008 si vous avez changé le port sur le téléviseur)."
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "placeholder": { "en": "192.168.1.50", "fr": "192.168.1.50" },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": ""
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "username",
+      "type": "string",
+      "label": { "en": "Login ID (optional)", "fr": "Identifiant (facultatif)" },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Only if you set a login ID in the IP control setup of the TV (the same for every TV above).",
+        "fr": "Seulement si vous avez réglé un identifiant dans le réglage du contrôle IP du téléviseur (le même pour tous les téléviseurs ci-dessus)."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": ""
+    },
+    {
+      "key": "password",
+      "type": "secret",
+      "label": { "en": "Password (optional)", "fr": "Mot de passe (facultatif)" },
+      "description": {
+        "en": "The password set with the login ID on the TV. Kept by Gladys in its database, never shown again, and sent only to the TVs at the addresses above, when they ask for it.",
+        "fr": "Le mot de passe réglé avec l'identifiant sur le téléviseur. Gardé par Gladys dans sa base, jamais réaffiché, et envoyé seulement aux téléviseurs aux adresses ci-dessus, quand ils le demandent."
+      },
+      "required": false
+    },
+    {
+      "key": "max_volume",
+      "type": "number",
+      "label": { "en": "Volume cap (1 to 100)", "fr": "Plafond de volume (1 à 100)" },
+      "description": {
+        "en": "The highest volume Gladys may set, on the scale of the TV (0 to 60 on many models; 100: no cap). A higher volume asked by a scene, a voice assistant or the dashboard is set to this cap; unmuting, and powering on from Gladys (until the TV gives its volume, 2 minutes at most), also bring a higher volume back to it. The volume set with the remote is not changed otherwise.",
+        "fr": "Le volume le plus fort que Gladys peut régler, sur l'échelle du téléviseur (0 à 60 sur beaucoup de modèles ; 100 : pas de plafond). Un volume plus fort demandé par une scène, un assistant vocal ou le tableau de bord est ramené à ce plafond ; retirer la sourdine, et allumer depuis Gladys (jusqu'à ce que le téléviseur donne son volume, 2 minutes au plus), y ramènent aussi un volume plus fort. Le volume réglé à la télécommande n'est pas modifié autrement."
+      },
+      "required": false,
+      "default": 20,
+      "min": 1,
+      "max": 100
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "check_devices",
+      "label": { "en": "Check the TVs", "fr": "Vérifier les téléviseurs" },
       "timeout_seconds": 30
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
-    }
-  ],
-  "scene_triggers": [
-    {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
-      "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
-      },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
-        }
-      ],
-      "variables": [
-        {
-          "key": "target",
-          "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
-        }
-      ]
-    }
-  ],
-  "scene_actions": [
-    {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
-      },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
-        }
-      ]
-    }
-  ],
-  "widgets": [
-    {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
-      },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "key": "enable_power_on",
+      "label": { "en": "Enable power on from Gladys", "fr": "Autoriser l'allumage depuis Gladys" },
+      "timeout_seconds": 30
     }
   ]
 }

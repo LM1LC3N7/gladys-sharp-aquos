@@ -1,0 +1,188 @@
+[
+  {
+    "name": "volume: the cap is not applied",
+    "file": "src/app.js",
+    "from": "const wanted = Math.min(value, cap);",
+    "to": "const wanted = value;"
+  },
+  {
+    "name": "unmute: a volume above the cap is not lowered",
+    "file": "src/app.js",
+    "from": "if (read.value > cap) {",
+    "to": "if (read.value > cap + 100) {"
+  },
+  {
+    "name": "unmute: an unread volume does not stop it",
+    "file": "src/app.js",
+    "from": "if (!read || read.value === undefined) {",
+    "to": "if (!read) {"
+  },
+  {
+    "name": "power on: a volume above the cap is never lowered",
+    "file": "src/app.js",
+    "from": "if (volume.value <= cap) {",
+    "to": "if (true) {"
+  },
+  {
+    "name": "confirmation: any read counts as done",
+    "file": "src/app.js",
+    "from": "if (read && read.value === wanted) {",
+    "to": "if (read) {"
+  },
+  {
+    "name": "protective: the commands waiting are not cancelled",
+    "file": "src/app.js",
+    "from": "    this.cancelQueued(target);\n",
+    "to": "\n"
+  },
+  {
+    "name": "protective: a command dequeued after a power off still leaves",
+    "file": "src/app.js",
+    "from": "return now.off === epoch.off && (key !== FEATURES.UNMUTE || now.mute === epoch.mute);",
+    "to": "return true;"
+  },
+  {
+    "name": "protective: not sent first on the connection",
+    "file": "src/sharp/connection.js",
+    "from": "const rank = protective ? 2 : urgent ? 1 : 0;",
+    "to": "const rank = urgent ? 1 : 0;"
+  },
+  {
+    "name": "protective: a full queue blocks it",
+    "file": "src/sharp/connection.js",
+    "from": "if (!protective && this.waiting.length >= LIMITS.pending) {",
+    "to": "if (this.waiting.length >= LIMITS.pending) {"
+  },
+  {
+    "name": "protective: no resend when still on just after",
+    "file": "src/app.js",
+    "from": "if (read?.value === undefined || !this.sendsLeft(pending)) {",
+    "to": "if (true) {"
+  },
+  {
+    "name": "protective: more than 3 sends",
+    "file": "src/app.js",
+    "from": "return Boolean(pending) && pending.sends < this.timings.protectSends;",
+    "to": "return Boolean(pending);"
+  },
+  {
+    "name": "protective: an acknowledged power off fights a later power on",
+    "file": "src/app.js",
+    "from": "pending.session === link.session &&\n        this.now() - pending.sentAt <= this.timings.protectRecheck;",
+    "to": "true;"
+  },
+  {
+    "name": "protective: not kept across a restart",
+    "file": "src/app.js",
+    "from": "if (age < 0 || age > this.timings.protectHold) {",
+    "to": "if (true) {"
+  },
+  {
+    "name": "protective: a future date in /data is taken",
+    "file": "src/app.js",
+    "from": "if (age < 0 || age > this.timings.protectHold) {",
+    "to": "if (age > this.timings.protectHold) {"
+  },
+  {
+    "name": "protective: a never acknowledged one is not sent at reconnection",
+    "file": "src/app.js",
+    "from": "    if (pending.acked && !resend) {\n",
+    "to": "    if (pending.sends > 0 && !resend) {\n"
+  },
+  {
+    "name": "protective: a power on that left does not end it",
+    "file": "src/app.js",
+    "from": "            this.dropProtect(target, FEATURES.POWER_OFF);\n",
+    "to": "\n"
+  },
+  {
+    "name": "session: a stalled request does not close the connection",
+    "file": "src/sharp/connection.js",
+    "from": "        // next request: the session is closed, the link opens a new one.\n        this.close();",
+    "to": "        // next request: the session is closed, the link opens a new one.\n        this.next();"
+  },
+  {
+    "name": "session: an OK to a query is taken as a value",
+    "file": "src/sharp/connection.js",
+    "from": "if ((line === 'OK') !== !current.query) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "login: a refusal is retried by itself",
+    "file": "src/sharp/link.js",
+    "from": "        this.refused = true;\n        this.lastError",
+    "to": "        this.refused = false;\n        this.lastError"
+  },
+  {
+    "name": "login: a close after the password is never a refusal",
+    "file": "src/sharp/link.js",
+    "from": "      if (err.kind === ERROR_KINDS.CLOSED && credentialsSent) {",
+    "to": "      if (false) {"
+  },
+  {
+    "name": "login: the refusal is not kept across a restart",
+    "file": "src/app.js",
+    "from": "return fp !== undefined && fp === loginFingerprint(this.data.login.salt, current);",
+    "to": "return false;"
+  },
+  {
+    "name": "login: new credentials are not tried",
+    "file": "src/app.js",
+    "from": "      return exact.hash === this.exactHash(current);",
+    "to": "      return true;"
+  },
+  {
+    "name": "login: the Check button does not try again",
+    "file": "src/app.js",
+    "from": "        link.unblock();\n        return T.checkLine",
+    "to": "        return T.checkLine"
+  },
+  {
+    "name": "login: a password without ID is used",
+    "file": "src/config.js",
+    "from": "  } else if (password !== '' && username === '') {",
+    "to": "  } else if (false) {"
+  },
+  {
+    "name": "credentials: CR accepted",
+    "file": "src/config.js",
+    "from": "if (text.length > CREDENTIAL_MAX || !/^[\\x20-\\x7e]*$/.test(text)) {",
+    "to": "if (text.length > CREDENTIAL_MAX) {"
+  },
+  {
+    "name": "parser: an endless line is not cut",
+    "file": "src/sharp/protocol.js",
+    "from": "    if (this.buffer.length > LIMITS.frame) {",
+    "to": "    if (false) {"
+  },
+  {
+    "name": "mute: the toggle is sent",
+    "file": "src/sharp/protocol.js",
+    "from": "command('MUTE', on ? 1 : 2)",
+    "to": "command('MUTE', on ? 1 : 0)"
+  },
+  {
+    "name": "mute state: 0 read as not muted",
+    "file": "src/sharp/protocol.js",
+    "from": "return raw === '1' ? true : raw === '2' ? false : undefined;",
+    "to": "return raw === '1' ? true : raw === '2' || raw === '0' ? false : undefined;"
+  },
+  {
+    "name": "volume: a decimal is accepted",
+    "file": "src/app.js",
+    "from": "return Number.isInteger(value) && value >= VOLUME.min && value <= VOLUME.max\n      ? value",
+    "to": "return value >= VOLUME.min && value <= VOLUME.max\n      ? value"
+  },
+  {
+    "name": "config retry: never asked again",
+    "file": "src/app.js",
+    "from": "      await this.start(undefined, { connected: true });\n      this.scheduleConfigRetry();",
+    "to": "      await this.start(undefined, { connected: true });"
+  },
+  {
+    "name": "RSPW written by itself at connection",
+    "file": "src/sharp/link.js",
+    "from": "      this.identified = true;\n",
+    "to": "      this.identified = true;\n      session.request({ text: 'RSPW2   ', query: false }, 300).catch(() => {});\n"
+  }
+]

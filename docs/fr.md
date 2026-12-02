@@ -1,67 +1,134 @@
-# Template de démonstration
+# Sharp AQUOS pour Gladys Assistant
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Pilotez vos téléviseurs Sharp AQUOS depuis Gladys, sur votre réseau local,
+sans aucun cloud : marche, volume (avec un plafond), sourdine, entrée et
+chaîne.
 
-## Ce que vous obtenez
+Intégration non officielle, sans lien avec Sharp. Elle n'a jamais été testée
+avec un vrai appareil : elle suit la section « Contrôle IP » des modes
+d'emploi des téléviseurs Sharp AQUOS. Les retours des propriétaires sont les
+bienvenus.
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Avant de commencer
+
+1. Sur le téléviseur, ouvrez les réglages réseau, puis le réglage du contrôle
+   IP (« Réglage de commande », « Contrôle IP » ou « AQUOS remote control »
+   selon le modèle) et activez le contrôle IP. Le port est 10002, sauf si vous
+   l'avez changé.
+2. Si vous y avez réglé un identifiant et un mot de passe, saisissez les mêmes
+   dans la configuration de l'intégration (un identifiant et un mot de passe
+   pour tous vos téléviseurs).
+3. Donnez au téléviseur une adresse IP fixe dans votre box : l'adresse est son
+   identité dans Gladys.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+- **Adresses IP des téléviseurs** : séparées par des virgules, par exemple
+  `192.168.1.50, 192.168.1.51`, ou `192.168.1.50:10008` pour un autre port.
+- **Identifiant** et **Mot de passe** : seulement s'ils sont réglés sur le
+  téléviseur. Le mot de passe est gardé par Gladys dans sa base, jamais
+  réaffiché, et envoyé seulement aux téléviseurs aux adresses ci-dessus, quand
+  ils le demandent. Un mot de passe sans identifiant est ignoré (dit dans le
+  statut).
+- **Plafond de volume** (1 à 100, 20 par défaut) : le volume le plus fort que
+  Gladys peut régler, sur l'échelle du téléviseur (0 à 60 sur beaucoup de
+  modèles).
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+Chaque téléviseur qui répond apparaît dans l'onglet **Découverte** :
+ajoutez-le à Gladys.
 
-## Actions
+### Boutons
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+- **Vérifier les téléviseurs** : l'état de chaque téléviseur et le plafond de
+  volume. Un téléviseur qui a refusé l'identifiant est réessayé une fois.
+- **Autoriser l'allumage depuis Gladys** : écrit « allumage par commande
+  réseau » (`RSPW2`) sur chaque téléviseur connecté, une fois par appui.
+  Appuyez pendant que le téléviseur est allumé : en veille, un téléviseur sans
+  ce réglage n'est pas joignable sur le réseau. L'intégration ne l'écrit
+  jamais d'elle-même.
 
-## Scènes
+## Ce que vous obtenez
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+| Fonction                       | Type            | Remarques                                                                                    |
+| ------------------------------ | --------------- | -------------------------------------------------------------------------------------------- |
+| Marche                         | lecture seule   | 1 allumé, 0 en veille ou injoignable                                                         |
+| Allumer, Éteindre              | boutons         | Éteindre est protecteur (ci-dessous)                                                         |
+| Volume                         | curseur 0 à 100 | plafonné par la configuration                                                                |
+| Sourdine                       | lecture seule   |                                                                                              |
+| Couper le son, Remettre le son | boutons         | Couper le son est protecteur ; Remettre le son baisse d'abord un volume au-dessus du plafond |
+| Entrée                         | liste           | TV (tuner) ou Entrée 1 à 9                                                                   |
+| Chaîne                         | nombre 1 à 9999 | chaîne directe (`DCCH`)                                                                      |
+| Chaîne suivante, précédente    | boutons         |                                                                                              |
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+Il n'y a volontairement pas d'interrupteur marche/arrêt : un « tout allumer »
+d'un assistant vocal ou d'une scène n'allume jamais un téléviseur.
 
-## Tableau de bord
+Le téléviseur est lu toutes les 30 secondes (il n'envoie rien de lui-même).
+Une commande est faite quand une lecture faite après elle montre la valeur
+demandée ; sinon Gladys affiche « envoyée, sans confirmation » et le
+téléviseur est relu 5 et 20 secondes plus tard. L'entrée TV (tuner), la
+chaîne et Chaîne suivante / précédente ne peuvent pas être relues : elles
+sont faites quand le téléviseur répond OK. Une commande à laquelle le
+téléviseur répond `ERR` (en veille, une valeur au-dessus de son maximum, une
+entrée ou une chaîne qu'il n'a pas) est signalée comme refusée.
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+## Le plafond de volume
 
-## Dépannage
+Chaque volume envoyé passe par le plafond lu juste avant l'envoi : un volume
+plus fort est ramené au plafond. Remettre le son lit d'abord le volume et le
+baisse au plafond s'il est au-dessus (et ne remet pas le son si le volume ne
+peut pas être lu). Après un allumage depuis Gladys, le volume est ramené au
+plafond dès que le téléviseur le donne, pendant 2 minutes au plus. Le volume
+réglé à la télécommande n'est pas modifié autrement.
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+## Éteindre et Couper le son
+
+Éteindre et Couper le son passent avant toute autre commande du téléviseur
+(les commandes en attente sont annulées), quels que soient le plafond, la
+configuration ou une lecture en cours. Si le téléviseur n'est pas connecté,
+la commande est gardée 2 minutes (aussi à travers un redémarrage de
+l'intégration) et envoyée dès que la connexion revient. Elle est renvoyée,
+3 fois au plus, quand le téléviseur n'y a pas répondu, ou quand une lecture
+faite juste après (dans les 20 secondes, sur la même connexion) montre
+qu'elle n'a pas été appliquée.
+
+Elles ne partent pas, ou cessent d'être envoyées, seulement dans ces cas :
+
+- le téléviseur est encore injoignable 2 minutes après l'appui (et après une
+  tentative de connexion faite au-delà) ;
+- le téléviseur a refusé l'identifiant ou le mot de passe : les mêmes ne sont
+  pas renvoyés d'eux-mêmes ;
+- le téléviseur a répondu `ERR` (Couper le son sur un téléviseur vu en veille
+  compte comme fait) ;
+- 3 envois ont été faits ;
+- le téléviseur a répondu OK, et il n'a été revu allumé (ou avec le son) que
+  plus tard (après 20 secondes, ou après une reconnexion) : quelqu'un l'a
+  rallumé, et l'intégration ne s'y oppose pas ;
+- un Allumer (ou un Remettre le son) envoyé depuis Gladys après elle.
+
+## Identifiant
+
+Quand le téléviseur demande son identifiant, l'identifiant et le mot de passe
+sont envoyés une fois par connexion, après leur invite. Si le téléviseur
+redemande l'identifiant après le mot de passe, ou ferme la connexion juste
+après deux fois de suite, ils sont tenus pour refusés : plus aucun essai
+automatique avant que vous les changiez ou appuyiez sur **Vérifier les
+téléviseurs**. Après un redémarrage, seule une courte empreinte salée
+(8 bits) des identifiants refusés est gardée dans `/data`, jamais le mot de
+passe.
+
+## Limites et dépannage
+
+- « Non connecté » : téléviseur débranché, contrôle IP désactivé, ou
+  téléviseur en veille sans « allumage par commande réseau » (la plupart des
+  modèles coupent alors le réseau).
+- « Aucun téléviseur Sharp AQUOS ne répond encore à » : quelque chose a
+  répondu à cette adresse, mais pas comme un téléviseur AQUOS, ou rien n'a
+  répondu.
+- Le téléviseur ferme une connexion inactive depuis 3 minutes ; les lectures
+  toutes les 30 s la gardent ouverte.
+- L'échelle du volume et les entrées varient selon les modèles : une valeur
+  que le téléviseur ne prend pas est refusée par `ERR`, rien n'est changé.
+- La chaîne utilise la commande de chaîne directe `DCCH` : certains modèles
+  (tuners numériques hors Amérique du Nord) peuvent la refuser ; Chaîne
+  suivante / précédente y fonctionnent.

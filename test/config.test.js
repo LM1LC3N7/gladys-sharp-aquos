@@ -1,33 +1,81 @@
+// -----------------------------------------------------------------------------
+// The configuration, normalized: addresses, credentials, cap, defaults.
+// -----------------------------------------------------------------------------
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import {
+  normalizeConfig,
+  parseAddress,
+  parseCredential,
+  parseMaxVolume,
+  parsePlatformId,
+  platformId,
+} from '../src/config.js';
 
-test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+test('addresses: IPv4 with an optional port; never broadcast, multicast or 0.x', () => {
+  assert.deepEqual(parseAddress('192.168.1.50'), { host: '192.168.1.50', port: 10002 });
+  assert.deepEqual(parseAddress(' tcp://192.168.1.50:10008/x '), {
+    host: '192.168.1.50',
+    port: 10008,
+  });
+  for (const bad of [
+    '',
+    'tv.local',
+    '0.0.0.0',
+    '255.255.255.255',
+    '224.0.0.1',
+    '1.2.3.4:0',
+    '1.2.3.4:70000',
+    '::1',
+  ]) {
+    assert.equal(parseAddress(bad), undefined, bad);
+  }
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+test('platform ids: the address, exact', () => {
+  const id = platformId({ host: '10.0.0.2', port: 10002 });
+  assert.equal(id, '10.0.0.2_10002');
+  assert.deepEqual(parsePlatformId(id), { host: '10.0.0.2', port: 10002 });
+  for (const bad of ['10.0.0.2_10002_z1', '10.0.0.2', '010.0.0.2_10002', '10.0.0.2_010002', 'x']) {
+    assert.equal(parsePlatformId(bad), undefined, bad);
+  }
 });
 
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
+test('credentials: printable ASCII, 32 bytes at most; CR, LF and controls refused', () => {
+  assert.equal(parseCredential(' admin '), 'admin');
+  assert.equal(parseCredential(undefined), '');
+  for (const bad of ['a\rb', 'a\nb', 'a\u0000', 'é', 'x'.repeat(33), 12]) {
+    assert.equal(parseCredential(bad), undefined, JSON.stringify(bad));
+  }
 });
 
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
+test('normalizeConfig: invalid entries counted (never kept), duplicates dropped, login checked', () => {
+  const c = normalizeConfig({
+    addresses: '192.168.1.50, nope, 192.168.1.50:10002;192.168.1.51',
+    username: 'admin',
+    password: 'pw',
+    max_volume: '30.9',
+  });
+  assert.deepEqual(
+    c.addresses.map((a) => a.host),
+    ['192.168.1.50', '192.168.1.51'],
+  );
+  assert.equal(c.invalid, 1);
+  assert.equal(c.maxVolume, 30, 'rounded down');
+  assert.deepEqual(c.login, { username: 'admin', password: 'pw' });
+  assert.equal(normalizeConfig({ password: 'pw' }).loginError, 'password_without_username');
+  assert.equal(normalizeConfig({ password: 'pw' }).login, undefined);
+  assert.equal(normalizeConfig({ username: 'a\nb' }).loginError, 'username');
+  assert.equal(normalizeConfig({ username: 'a', password: 'p\rq' }).loginError, 'password');
+  assert.equal(normalizeConfig({}).login, undefined);
+  assert.equal(normalizeConfig(null).maxVolume, 20);
 });
 
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('the cap: 1..100, unreadable gives the default', () => {
+  assert.equal(parseMaxVolume(0), 1);
+  assert.equal(parseMaxVolume(500), 100);
+  for (const bad of [null, undefined, '', true, 'abc', NaN]) {
+    assert.equal(parseMaxVolume(bad), 20, String(bad));
+  }
 });

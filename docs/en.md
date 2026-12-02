@@ -1,61 +1,118 @@
-# Demo Devices Template
+# Sharp AQUOS for Gladys Assistant
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Control your Sharp AQUOS TVs from Gladys, on your local network, without any
+cloud: power, volume (with a cap), mute, input and channel.
 
-## What you get
+Unofficial integration, not affiliated with Sharp. It has never been tested
+with a real device: it follows the "IP control" section of the Sharp AQUOS
+operation manuals. Feedback from owners is welcome.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## Before you start
+
+1. On the TV, open the network settings, then the IP control setup
+   ("Control setup", "IP control" or "AQUOS remote control" depending on the
+   model) and turn IP control on. The port is 10002 unless you changed it.
+2. If you set a login ID and a password there, type the same ones in the
+   configuration of the integration (one ID and password for all your TVs).
+3. Give the TV a fixed IP address in your router: the address is its identity
+   in Gladys.
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+- **IP addresses of the TVs**: separated by commas, for example
+  `192.168.1.50, 192.168.1.51`, or `192.168.1.50:10008` for another port.
+- **Login ID** and **Password**: only if set on the TV. The password is kept
+  by Gladys in its database, never shown again, and sent only to the TVs at
+  the addresses above, when they ask for it. A password without a login ID is
+  ignored (said in the status).
+- **Volume cap** (1 to 100, 20 by default): the highest volume Gladys may set,
+  on the scale of the TV (0 to 60 on many models).
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+Each TV that answers appears in the **Discovery** tab: add it to Gladys.
 
-## Actions
+### Buttons
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+- **Check the TVs**: the state of each TV, and the volume cap. A TV that
+  refused the login is tried again once.
+- **Enable power on from Gladys**: writes "power on by network command"
+  (`RSPW2`) on each connected TV, once per press. Press it while the TV is on:
+  in standby, a TV without this setting is not reachable on the network. The
+  integration never writes it by itself.
 
-## Scenes
+## What you get
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+| Feature                  | Type             | Notes                                                          |
+| ------------------------ | ---------------- | -------------------------------------------------------------- |
+| Power                    | read only        | 1 on, 0 standby or not reachable                               |
+| Power on, Power off      | buttons          | Power off is protective (below)                                |
+| Volume                   | slider 0 to 100  | capped by the configuration                                    |
+| Muted                    | read only        |                                                                |
+| Mute, Unmute             | buttons          | Mute is protective; Unmute lowers a volume above the cap first |
+| Input                    | list             | TV (tuner) or Input 1 to 9                                     |
+| Channel                  | number 1 to 9999 | direct channel (`DCCH`)                                        |
+| Channel up, Channel down | buttons          |                                                                |
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+There is no on/off switch on purpose: an "everything on" from a voice
+assistant or a scene never turns a TV on.
 
-## Dashboard
+The TV is read every 30 seconds (it sends nothing by itself). A command is
+done when a read made after it shows the value asked; otherwise Gladys shows
+"sent, without confirmation" and the TV is read again 5 and 20 seconds later.
+The tuner input, the channel and Channel up / down cannot be read back: they
+are done when the TV answers OK. A command the TV answers with `ERR` (in
+standby, a value above its maximum, an input or a channel it does not have)
+is reported as refused.
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+## The volume cap
 
-## Troubleshooting
+Every volume sent goes through the cap read just before sending: a higher
+volume is set to the cap. Unmuting reads the volume first and lowers it to the
+cap when above (and does not unmute if the volume cannot be read). After a
+Power on from Gladys, the volume is lowered to the cap as soon as the TV gives
+it, for 2 minutes at most. The volume set with the remote is not changed
+otherwise.
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+## Power off and Mute
+
+Power off and Mute go before any other command of the TV (the commands waiting
+are cancelled), whatever the cap, the configuration or a read in progress. If
+the TV is not connected, the command is kept for 2 minutes (also across a
+restart of the integration) and sent as soon as the connection comes back. It
+is sent again, 3 times at most, when the TV did not answer it, or when a read
+made just after it (within 20 seconds, on the same connection) shows it was
+not applied.
+
+They do not leave, or stop being sent, only in these cases:
+
+- the TV is still not reachable 2 minutes after the press (and after a
+  connection attempt made past that time);
+- the TV refused the login ID or password: the same credentials are not sent
+  again by themselves;
+- the TV answered `ERR` (Mute on a TV seen in standby counts as done);
+- 3 sends were made;
+- the TV answered OK, and it was seen on (or unmuted) again only later (after
+  20 seconds, or after a reconnection): someone turned it back on, and the
+  integration does not fight it;
+- a Power on (or an Unmute) sent from Gladys after it.
+
+## Login
+
+When the TV asks for its login, the ID and password are sent once per
+connection, after their prompts. If the TV asks for the login again after the
+password, or closes the connection right after it twice in a row, the
+credentials are treated as refused: no new attempt by itself until you change
+them or press **Check the TVs**. After a restart, only a short salted
+fingerprint (8 bits) of the refused credentials is kept in `/data`, never the
+password.
+
+## Limits and troubleshooting
+
+- "Not connected": TV unplugged, IP control off, or TV in standby without
+  "power on by network command" (most models turn the network off then).
+- "No Sharp AQUOS TV answers yet at": something answered at that address, but
+  not as an AQUOS TV, or nothing answered at all.
+- The TV closes a connection left idle 3 minutes; the 30 s reads keep it open.
+- The volume scale and the inputs differ between models: a value the TV does
+  not take is refused with `ERR`, nothing is changed.
+- The channel uses the direct channel command `DCCH`: some models (digital
+  tuners outside North America) may refuse it; Channel up / down work there.

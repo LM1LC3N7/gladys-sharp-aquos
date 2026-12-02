@@ -45,7 +45,14 @@ ajoutez-le à Gladys.
   réseau » (`RSPW2`) sur chaque téléviseur connecté, une fois par appui.
   Appuyez pendant que le téléviseur est allumé : en veille, un téléviseur sans
   ce réglage n'est pas joignable sur le réseau. L'intégration ne l'écrit
-  jamais d'elle-même.
+  jamais d'elle-même. Il part sur tous les téléviseurs auxquels l'intégration
+  est connectée (adresses saisies comprises), pas seulement ceux ajoutés dans
+  Gladys. Ce réglage garde le réseau du téléviseur alimenté en veille : la
+  consommation en veille est plus forte (parfois contraire à un mode veille
+  éco / basse consommation). L'intégration ne le remet jamais à l'arrêt (pas
+  de `RSPW0`) : pour le défaire, remettez l'allumage par commande réseau
+  (Démarrage rapide / Réglage de commande) sur arrêt dans le menu du
+  téléviseur.
 
 ## Ce que vous obtenez
 
@@ -98,8 +105,10 @@ Elles ne partent pas, ou cessent d'être envoyées, seulement dans ces cas :
   tentative de connexion faite au-delà) ;
 - le téléviseur a refusé l'identifiant ou le mot de passe : les mêmes ne sont
   pas renvoyés d'eux-mêmes ;
-- le téléviseur a répondu `ERR` (Couper le son sur un téléviseur vu en veille
-  compte comme fait) ;
+- le téléviseur demande un identifiant et aucun n'est saisi dans la
+  configuration (la connexion est inutilisable) ;
+- le téléviseur a répondu `ERR` (Couper le son ou Éteindre sur un téléviseur
+  lu ensuite en veille compte comme fait) ;
 - 3 envois ont été faits ;
 - le téléviseur a répondu OK, et il n'a été revu allumé (ou avec le son) que
   plus tard (après 20 secondes, ou après une reconnexion) : quelqu'un l'a
@@ -115,7 +124,15 @@ après deux fois de suite, ils sont tenus pour refusés : plus aucun essai
 automatique avant que vous les changiez ou appuyiez sur **Vérifier les
 téléviseurs**. Après un redémarrage, seule une courte empreinte salée
 (8 bits) des identifiants refusés est gardée dans `/data`, jamais le mot de
-passe.
+passe. Un nouveau mot de passe saisi pendant que l'intégration tourne est
+toujours essayé. Changé pendant qu'elle était arrêtée, un nouveau mot de
+passe a 1 chance sur 256 d'avoir l'empreinte de l'ancien : si le téléviseur
+reste en refus après un redémarrage, appuyez sur **Vérifier les
+téléviseurs** (un essai ; un succès efface le refus).
+
+Une invite « Login: » qui arrive tard (téléviseur lent) n'est jamais prise
+pour un refus : la connexion est rouverte en attendant l'invite plus
+longtemps.
 
 ## Limites et dépannage
 

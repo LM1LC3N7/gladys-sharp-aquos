@@ -84,8 +84,8 @@ export const T = {
     ),
   loginRefused: (names) =>
     both(
-      `Login ID or password refused by: ${list(names)}. Not tried again until the credentials change or "Check the TVs" is pressed.`,
-      `Identifiant ou mot de passe refusé par : ${list(names)}. Plus essayé avant un changement d'identifiants ou un appui sur « Vérifier les téléviseurs ».`,
+      `Login ID or password refused by: ${list(names)}. Not tried again until the credentials change or "Check the TVs" is pressed (if you just changed the password and the TV stays refused after a restart, press "Check the TVs").`,
+      `Identifiant ou mot de passe refusé par : ${list(names)}. Plus essayé avant un changement d'identifiants ou un appui sur « Vérifier les téléviseurs » (si vous venez de changer le mot de passe et que le téléviseur reste en refus après un redémarrage, appuyez sur « Vérifier les téléviseurs »).`,
     ),
   loginNeeded: (names) =>
     both(

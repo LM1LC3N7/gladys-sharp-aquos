@@ -58,6 +58,8 @@ export const TIMINGS = Object.freeze({
   connectTimeout: 5_000,
   /** After the connection opened: how long the TV may take to ask "Login:". */
   loginWait: 700,
+  /** The same, once a TV asked late on this link (never a refusal: see link.js). */
+  loginWaitLate: 3_000,
   /** The "Password:" prompt after the ID, and what the TV says after the password. */
   loginStep: 1_500,
   loginSettle: 300,

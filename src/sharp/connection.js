@@ -37,6 +37,12 @@ export const ERROR_KINDS = Object.freeze({
   LOGIN_NEEDED: 'login_needed',
   /** The TV asked for the login again after the password: ID or password refused. */
   LOGIN_REFUSED: 'login_refused',
+  /**
+   * The TV asked for the login after `loginWait`, before any credentials
+   * were written: never a refusal (what was written may have been read as
+   * the ID); the link connects again and waits longer for the prompt.
+   */
+  LOGIN_LATE: 'login_late',
 });
 
 export class DeviceError extends Error {
@@ -141,6 +147,10 @@ export class Session {
     this.closed = false;
     /** The credentials were written: a close before the first answer may be a refusal. */
     this.credentialsSent = false;
+    /** Credentials were given for this session (a late prompt is then a slow TV, not a missing ID). */
+    this.hasCredentials = false;
+    /** A login prompt came after `loginWait` with no credentials written: closed, not a refusal. */
+    this.lateLogin = false;
     /** The login phase waiting for a prompt: { resolve } */
     this.promptWaiter = undefined;
     /** The request on the wire. */
@@ -183,6 +193,7 @@ export class Session {
    * the password are each written once per connection, after their prompt.
    */
   async login(credentials, timings) {
+    this.hasCredentials = Boolean(credentials);
     let prompt = await this.waitPrompt(timings.loginWait);
     if (prompt === undefined) {
       // No ID set on the TV: commands are taken at once.
@@ -255,21 +266,33 @@ export class Session {
     }
   }
 
-  /** A login prompt: awaited during the login; afterwards, the TV logged the session out. */
+  /**
+   * A login prompt: awaited during the login. Afterwards, with credentials
+   * written on this session, the TV logged it out (refused); without, the
+   * TV asked late (or an ID was just set on it): never a refusal, the link
+   * connects again and goes through the login then.
+   */
   prompt(kind) {
     if (this.promptWaiter) {
       this.promptWaiter.resolve(kind);
       return;
     }
+    let error;
+    if (this.credentialsSent) {
+      error = new DeviceError(ERROR_KINDS.LOGIN_REFUSED, 'The TV asks for the login again', {
+        sent: true,
+      });
+    } else {
+      this.lateLogin = true;
+      error = this.hasCredentials
+        ? new DeviceError(ERROR_KINDS.LOGIN_LATE, 'The TV asked for the login late', { sent: true })
+        : new DeviceError(ERROR_KINDS.LOGIN_NEEDED, 'The TV asks for a login ID', { sent: true });
+    }
     const current = this.current;
     this.current = undefined;
     if (current) {
       this.timers.clearTimeout(current.timer);
-      current.reject(
-        new DeviceError(ERROR_KINDS.LOGIN_REFUSED, 'The TV asks for the login again', {
-          sent: true,
-        }),
-      );
+      current.reject(error);
     }
     this.close();
   }

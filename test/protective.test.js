@@ -194,6 +194,7 @@ test('acknowledged power off, TV seen on later: never fought', async (t) => {
   fake.override.set('POWR????', 'silent');
   const ack = await press(gladys, device, 'power_off');
   assert.equal(ack.success, false);
+  assert.equal(app.data.protect[`127.0.0.1_${fake.port}`]?.power_off?.acked, true, 'OK kept');
   fake.override.delete('POWR0   ');
   // Turned on again from the remote meanwhile, seen at the next connection: left alone.
   await settle(150);
@@ -329,4 +330,78 @@ test('a power on that left ends a power off still kept', async (t) => {
   const on = await press(gladys, device, 'power_on');
   assert.equal(on.success, true, on.error);
   assert.equal(app.hasProtect(target), false);
+});
+
+test('acknowledged power off, TV read on: sent again only on the same connection within protectRecheck', async (t) => {
+  const { gladys, id, fake, app } = await setup(t, { timings: { protectRecheck: 300 } });
+  await createDevice(gladys, id);
+  const link = linkOf(app);
+  const target = `127.0.0.1_${fake.port}`;
+  const ackedOff = (age, session = link.session) => {
+    const pending = app.setProtect(target, 'power_off');
+    Object.assign(pending, {
+      sends: 1,
+      sentSeq: link.seq.value,
+      sentAt: app.now() - age,
+      acked: true,
+      session,
+    });
+  };
+  // Same connection, past the window: turned on again by someone, not fought.
+  ackedOff(400);
+  await link.read('power', 300);
+  await settle(50);
+  assert.equal(fake.writes('POWR0').length, 0, 'past the window');
+  assert.equal(app.hasProtect(target), false);
+  // Inside the window, but sent on an earlier connection: not fought either.
+  ackedOff(0, {});
+  await link.read('power', 300);
+  await settle(50);
+  assert.equal(fake.writes('POWR0').length, 0, 'another connection');
+  assert.equal(app.hasProtect(target), false);
+  // Same connection, inside the window: not applied, sent again.
+  ackedOff(0);
+  await link.read('power', 300);
+  await waitFor(() => fake.writes('POWR0').length === 1, 'sent again');
+});
+
+test('a power off acknowledged (OK) before a restart is never sent again after it', async (t) => {
+  // Turned on again from the remote meanwhile.
+  const fake = await startFakeSharp({ power: true });
+  t.after(() => fake.close());
+  const target = `127.0.0.1_${fake.port}`;
+  const data = emptyData();
+  data.devices[target] = { id: target, host: '127.0.0.1', port: fake.port, model: undefined };
+  data.protect[target] = { power_off: { at: Date.now() - 5_000, sends: 1, acked: true } };
+  const gladys = createFakeGladys({
+    selector: SELECTOR,
+    config: { addresses: `127.0.0.1:${fake.port}` },
+  });
+  const app = new SharpAquosApp({
+    gladys,
+    logger: memoryLogger().logger,
+    store: new MemoryStore(data),
+    timers,
+    timings: FAST,
+  });
+  registerHandlers(gladys, app);
+  t.after(() => app.stop());
+  await app.connected();
+  await waitFor(() => linkOf(app)?.connected, 'connected');
+  await waitFor(() => !app.hasProtect(target), 'read on: overridden, cleared');
+  await settle(100);
+  assert.equal(fake.writes('POWR0').length, 0);
+  assert.equal(fake.tv.power, true);
+});
+
+test('power off answered ERR: done when the TV then reads in standby, refused otherwise', async (t) => {
+  const { gladys, id, fake } = await setup(t, { fakeOptions: { power: false } });
+  const device = await createDevice(gladys, id);
+  fake.override.set('POWR0   ', 'ERR');
+  let ack = await press(gladys, device, 'power_off');
+  assert.equal(ack.success, true, ack.error);
+  fake.tv.power = true;
+  ack = await press(gladys, device, 'power_off');
+  assert.equal(ack.success, false);
+  assert.match(ack.error, /Refused by the TV/);
 });

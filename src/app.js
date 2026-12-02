@@ -142,6 +142,11 @@ export class SharpAquosApp {
      * (memory only); /data keeps an 8-bit fingerprint for after a restart.
      */
     this.refusedExact = new Map();
+    /**
+     * target -> full hash (memory only) of the credentials blocked by the
+     * fingerprint of /data after a restart: other credentials are tried.
+     */
+    this.refusedSeen = new Map();
     this.generation = 0;
     this.tickTimer = undefined;
     this.persistTimer = undefined;
@@ -450,12 +455,25 @@ export class SharpAquosApp {
       return exact.hash === this.exactHash(current);
     }
     const fp = this.data?.login.refused[target];
-    return fp !== undefined && fp === loginFingerprint(this.data.login.salt, current);
+    if (fp === undefined || fp !== loginFingerprint(this.data.login.salt, current)) {
+      return false;
+    }
+    // Refused before a restart: the credentials first seen with that
+    // fingerprint are taken as the refused ones; any other seen while the
+    // module runs is tried, whatever its fingerprint (a collision 1 time in
+    // 256 only blocks the credentials of the restart: "Check" lifts it).
+    const seen = this.refusedSeen.get(target);
+    if (seen === undefined) {
+      this.refusedSeen.set(target, this.exactHash(current));
+      return true;
+    }
+    return seen === this.exactHash(current);
   }
 
   /** The TV refused `login`: kept (memory, and an 8-bit fingerprint in /data). */
   loginRefused(target, login) {
     this.refusedExact.set(target, { hash: this.exactHash(login), login });
+    this.refusedSeen.delete(target);
     this.data.login.refused[target] = loginFingerprint(this.data.login.salt, login) ?? '00';
     this.persist();
   }
@@ -463,6 +481,7 @@ export class SharpAquosApp {
   /** The login worked (or none was asked): the refusal is forgotten. */
   loginAccepted(target) {
     this.refusedExact.delete(target);
+    this.refusedSeen.delete(target);
     if (this.data?.login.refused[target] !== undefined) {
       delete this.data.login.refused[target];
       this.persist();
@@ -1164,8 +1183,8 @@ export class SharpAquosApp {
 
   /**
    * One send of the pending protective command `key` of `target`. 'done'
-   * when nothing is left to do (mute refused while the TV is in standby:
-   * nothing plays), 'refused' when the TV answered ERR, 'sent' when it left
+   * when nothing is left to do (mute or power off refused while the TV is
+   * in standby: nothing plays), 'refused' when the TV answered ERR, 'sent' when it left
    * (acked or not), 'unsent' when nothing left.
    */
   async sendProtectOnce(target, link, key, budget) {
@@ -1192,18 +1211,18 @@ export class SharpAquosApp {
         },
       });
       pending.acked = true;
+      this.saveProtect();
       return 'sent';
     } catch (err) {
       if (err.kind === ERROR_KINDS.REFUSED) {
-        if (key === FEATURES.MUTE) {
-          // ERR to a mute: a TV in standby plays nothing.
-          const power = await link.read('power', this.timings.requestTimeout, {
-            protective: true,
-          });
-          if (power?.value === false) {
-            this.clearProtect(target, key, 'confirmed');
-            return 'done';
-          }
+        // ERR to a mute or a power off, then the power read 0: a TV in
+        // standby plays nothing, the aim is reached.
+        const power = await link.read('power', this.timings.requestTimeout, {
+          protective: true,
+        });
+        if (power?.value === false) {
+          this.clearProtect(target, key, 'confirmed');
+          return 'done';
         }
         this.logger.warn(`${target}: ${key} refused by the TV (ERR)`);
         this.clearProtect(target, key, 'refused');
@@ -1284,9 +1303,9 @@ export class SharpAquosApp {
       return;
     }
     const table = Object.create(null);
-    for (const { target, kind, wallAt, sends } of this.protect.values()) {
+    for (const { target, kind, wallAt, sends, acked } of this.protect.values()) {
       table[target] ??= Object.create(null);
-      table[target][kind] = { at: wallAt, sends };
+      table[target][kind] = { at: wallAt, sends, acked: acked === true };
     }
     this.data.protect = table;
     this.persist();
@@ -1296,8 +1315,10 @@ export class SharpAquosApp {
    * The pending protective commands of /data, back in memory after a
    * restart: their age from the wall clock (the only clock that survives a
    * restart); a date in the future or older than `protectHold` is dropped.
-   * Whether the TV acknowledged them is not kept: after a restart they are
-   * sent again once the TV is identified (in doubt, the power off goes).
+   * One the TV never acknowledged is sent again once the TV is identified
+   * (in doubt, the power off goes); one it acknowledged (OK) is never sent
+   * again after a restart: a read on the new connection confirms it, or
+   * shows the TV turned on again by someone (not fought).
    */
   restoreProtect() {
     const wall = this.wallNow();
@@ -1318,7 +1339,7 @@ export class SharpAquosApp {
           sends: entry.sends,
           sentSeq: 0,
           sentAt: undefined,
-          acked: false,
+          acked: entry.acked === true,
           session: undefined,
           outcome: undefined,
         });

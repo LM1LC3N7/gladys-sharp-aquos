@@ -20,5 +20,7 @@ the notes of the version's GitHub Release.
 - Protective Power off and Mute: never blocked by the cap, the configuration
   or another command; kept and sent again while not confirmed.
 - Login ID and password of the TV, sent only after its prompt; a refused login
-  is not sent again by itself.
-- "Check the TVs" and "Enable power on from Gladys" (RSPW2) buttons.
+  is not sent again by itself; a late prompt is never taken as a refusal.
+- "Check the TVs" and "Enable power on from Gladys" (RSPW2) buttons; RSPW2
+  keeps the network of the TV powered in standby and is never undone by the
+  integration.

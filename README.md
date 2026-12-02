@@ -29,7 +29,10 @@ of the Sharp AQUOS operation manuals; **never tested with a real device yet**.
   never blocked by the cap or the configuration, kept and sent again while
   not confirmed.
 - The login password is sent only to the TV, after its prompt; a refused
-  login is never sent again by itself.
+  login is never sent again by itself (a late prompt is never a refusal).
+- "Enable power on from Gladys" (`RSPW2`) keeps the network of the TV powered
+  in standby (higher standby consumption); the integration never turns it
+  back off: undo it in the menu of the TV.
 
 ## Development
 

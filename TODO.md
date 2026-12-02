@@ -38,7 +38,10 @@ up to date at the end of every milestone.
   - whether the connection survives a power off with RSPW2 (then the power
     off is confirmed by a read), and how long a power on takes;
   - the number of IP clients the TV accepts (the Sharp app and Gladys
-    together).
+    together);
+  - the exact values of RSPW (0/1/2): the meaning of `2` comes from the
+    manual read, not from a test; and how long the TV takes to send
+    "Login:" (a late prompt makes the link wait `loginWaitLate`).
 - [ ] **Milestone 3 — more**: per-TV credentials; the input names; picture
       and sound modes; discovery (none in the protocol: typed addresses).
 - [ ] **Milestone 4 — first release**: Docker image build check, Release
@@ -65,10 +68,13 @@ up to date at the end of every milestone.
 - **Protective resend**: a power off / mute is sent again (3 sends) when the
   TV never answered it (timeout, connection lost, restart: in doubt it goes),
   or when a read on the same connection within 20 s of an "OK" shows it not
-  applied. An "OK" followed by the TV seen on later, or after a
+  applied. Whether the TV answered OK is kept in /data: an acknowledged one
+  is never sent again after a restart (a read confirms it, or shows the TV
+  turned on again: not fought). An "OK" followed by the TV seen on later, or after a
   reconnection, means someone turned it on again: not fought (the TV sends
   no reports, so nothing else can tell a remote press from a failure).
-  Mute answered ERR, then the power read 0: done (nothing plays).
+  Mute or Power off answered ERR, then the power read 0: done (nothing
+  plays, the TV is already in standby).
 - **Commands without read back**: the tuner input (`ITVD`), the direct
   channel and Channel up / down are done on the OK of the TV (nothing to
   read them back with); every other command is confirmed by a read.
@@ -81,11 +87,16 @@ up to date at the end of every milestone.
   connection closed right after it twice in a row) stops the automatic
   attempts. Lifted by new credentials (a full hash in memory decides while
   running; after a restart, an 8-bit salted fingerprint in /data, so a new
-  password may collide 1 time in 256: then "Check" tries it), or by "Check
-  the TVs" (one attempt). A login asked with no ID configured is a status
-  note, not a refusal.
+  password may collide 1 time in 256: then "Check" tries it; assumed, the
+  fingerprint stays at 8 bits; credentials changed while the module runs are
+  always tried, whatever their fingerprint), or by "Check the TVs" (one
+  attempt). A login asked with no ID configured is a status note, not a
+  refusal. A refusal needs credentials written on that connection: a
+  "Login:" prompt coming after `loginWait` is a slow TV (the link reconnects
+  and waits `loginWaitLate`), never a refusal.
 - **RSPW2 written only from its button**: the module never changes a TV
-  setting by itself.
+  setting by itself, and never writes RSPW0 (it keeps the network powered in
+  standby, a higher standby consumption: undone in the menu of the TV).
 - **Volume cap default 20**: the scale is 0..60 on many models.
 - **Countries**: none (Sharp AQUOS is sold worldwide).
 - **Keywords** (for the store, when it takes them): sharp, aquos, tv,

@@ -37,7 +37,13 @@ Each TV that answers appears in the **Discovery** tab: add it to Gladys.
 - **Enable power on from Gladys**: writes "power on by network command"
   (`RSPW2`) on each connected TV, once per press. Press it while the TV is on:
   in standby, a TV without this setting is not reachable on the network. The
-  integration never writes it by itself.
+  integration never writes it by itself. It goes to every TV the integration
+  is connected to (typed addresses included), not only those added in Gladys.
+  This setting keeps the network of the TV powered in standby: the standby
+  consumption is higher (it may go against an eco / low-power standby mode).
+  The integration never turns it back off (no `RSPW0`): to undo it, set the
+  power on by network command (Quick start / Control setup) back to off in
+  the menu of the TV.
 
 ## What you get
 
@@ -88,7 +94,10 @@ They do not leave, or stop being sent, only in these cases:
   connection attempt made past that time);
 - the TV refused the login ID or password: the same credentials are not sent
   again by themselves;
-- the TV answered `ERR` (Mute on a TV seen in standby counts as done);
+- the TV asks for a login ID and none is set in the configuration (the
+  connection cannot be used);
+- the TV answered `ERR` (Mute or Power off on a TV then read in standby
+  counts as done);
 - 3 sends were made;
 - the TV answered OK, and it was seen on (or unmuted) again only later (after
   20 seconds, or after a reconnection): someone turned it back on, and the
@@ -103,7 +112,13 @@ password, or closes the connection right after it twice in a row, the
 credentials are treated as refused: no new attempt by itself until you change
 them or press **Check the TVs**. After a restart, only a short salted
 fingerprint (8 bits) of the refused credentials is kept in `/data`, never the
-password.
+password. A new password changed while the integration runs is always tried.
+Changed while it was stopped, a new password has 1 chance in 256 to share
+the fingerprint of the refused one: if the TV still shows as refused after a
+restart, press **Check the TVs** (one attempt; a success forgets the refusal).
+
+A "Login:" prompt coming late (a slow TV) is never taken as a refusal: the
+connection is opened again, waiting longer for the prompt.
 
 ## Limits and troubleshooting
 

@@ -122,8 +122,8 @@
   {
     "name": "login: the refusal is not kept across a restart",
     "file": "src/app.js",
-    "from": "return fp !== undefined && fp === loginFingerprint(this.data.login.salt, current);",
-    "to": "return false;"
+    "from": "    if (fp === undefined || fp !== loginFingerprint(this.data.login.salt, current)) {\n      return false;\n    }",
+    "to": "    if (true) {\n      return false;\n    }"
   },
   {
     "name": "login: new credentials are not tried",
@@ -184,5 +184,65 @@
     "file": "src/sharp/link.js",
     "from": "      this.identified = true;\n",
     "to": "      this.identified = true;\n      session.request({ text: 'RSPW2   ', query: false }, 300).catch(() => {});\n"
+  },
+  {
+    "name": "login: a late prompt (no credentials written) taken as a refusal",
+    "file": "src/sharp/connection.js",
+    "from": "    if (this.credentialsSent) {\n      error =",
+    "to": "    if (true) {\n      error ="
+  },
+  {
+    "name": "login: a late prompt does not make the link wait longer",
+    "file": "src/sharp/link.js",
+    "from": "      if (err.kind === ERROR_KINDS.LOGIN_LATE) {\n        this.slowLogin = true;",
+    "to": "      if (err.kind === ERROR_KINDS.LOGIN_LATE) {\n        this.slowLogin = false;"
+  },
+  {
+    "name": "login: credentials changed while running stay blocked by a colliding fingerprint",
+    "file": "src/app.js",
+    "from": "    return seen === this.exactHash(current);",
+    "to": "    return true;"
+  },
+  {
+    "name": "protective: an acknowledged send is fought past protectRecheck",
+    "file": "src/app.js",
+    "from": "        this.now() - pending.sentAt <= this.timings.protectRecheck;",
+    "to": "        true;"
+  },
+  {
+    "name": "protective: an acknowledged send is fought on another connection",
+    "file": "src/app.js",
+    "from": "        pending.session === link.session &&\n",
+    "to": "\n"
+  },
+  {
+    "name": "protective: acknowledged not persisted",
+    "file": "src/app.js",
+    "from": "table[target][kind] = { at: wallAt, sends, acked: acked === true };",
+    "to": "table[target][kind] = { at: wallAt, sends, acked: false };"
+  },
+  {
+    "name": "protective: acknowledged forgotten at the restore",
+    "file": "src/app.js",
+    "from": "          acked: entry.acked === true,",
+    "to": "          acked: false,"
+  },
+  {
+    "name": "store: acknowledged dropped by sanitize",
+    "file": "src/store.js",
+    "from": "acked: entry.acked === true }",
+    "to": "acked: false }"
+  },
+  {
+    "name": "protective: a refused login lets a power off open a connection",
+    "file": "src/sharp/link.js",
+    "from": "    if (this.stopped || this.refused || this.session || this.connecting) {\n      return;\n    }\n    const now = this.now();",
+    "to": "    if (this.stopped || this.session || this.connecting) {\n      return;\n    }\n    const now = this.now();"
+  },
+  {
+    "name": "protective: power off ERR on a TV still on counted as done",
+    "file": "src/app.js",
+    "from": "        if (power?.value === false) {\n          this.clearProtect(target, key, 'confirmed');\n          return 'done';",
+    "to": "        if (true) {\n          this.clearProtect(target, key, 'confirmed');\n          return 'done';"
   }
 ]

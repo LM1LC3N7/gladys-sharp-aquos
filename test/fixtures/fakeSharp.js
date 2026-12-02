@@ -20,6 +20,7 @@ export async function startFakeSharp({
   latencyMs = 0,
   singleClient = false,
   port,
+  promptDelayMs = 0,
 } = {}) {
   const fake = {
     tv: { power, volume, mute, input, channel: 1, rspw: 2 },
@@ -29,6 +30,11 @@ export async function startFakeSharp({
     login,
     /** 'reprompt' (asks "Login:" again) or 'close' after a wrong password. */
     badLogin,
+    /**
+     * "Login:" sent this long after the connection (a slow TV); a line
+     * received before it is read as the ID (the worst case).
+     */
+    promptDelayMs,
     /** Every command line received after the login, in order (without CR). */
     commands: [],
     /** Login lines received (ID and password), for the tests that count them. */
@@ -59,7 +65,7 @@ export async function startFakeSharp({
       return '';
     }
     if (typeof special === 'function') {
-      return special(cmd, fake) ?? '';
+      return special(cmd, fake, conn) ?? '';
     }
     if (typeof special === 'string') {
       return `${special}\r`;
@@ -145,6 +151,10 @@ export async function startFakeSharp({
     onConnect: (conn) => {
       conn.stage = fake.login ? 'login' : 'ready';
       conn.buffer = '';
+      if (fake.login && fake.promptDelayMs > 0) {
+        setTimeout(() => conn.stage === 'login' && conn.write('Login:'), fake.promptDelayMs);
+        return undefined;
+      }
       return fake.login ? 'Login:' : undefined;
     },
     onData: (chunk, conn) => {

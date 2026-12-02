@@ -59,3 +59,15 @@ test('file store: missing gives empty, corrupted moved aside, unreadable throws,
     await chmod(store.path, 0o600);
   }
 });
+
+test('sanitize: whether the TV acknowledged a protective command is kept, as a boolean', () => {
+  const data = sanitizeData({
+    protect: {
+      '10.0.0.2_10002': { power_off: { at: 1, sends: 1, acked: true }, mute: { at: 1, sends: 1 } },
+      '10.0.0.3_10002': { power_off: { at: 1, sends: 1, acked: 'yes' } },
+    },
+  });
+  assert.equal(data.protect['10.0.0.2_10002'].power_off.acked, true);
+  assert.equal(data.protect['10.0.0.2_10002'].mute.acked, false);
+  assert.equal(data.protect['10.0.0.3_10002'].power_off.acked, false);
+});

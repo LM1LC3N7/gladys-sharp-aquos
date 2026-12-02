@@ -80,7 +80,8 @@ function sanitize(data) {
         entry.sends >= 0
       ) {
         base.protect[key] ??= Object.create(null);
-        base.protect[key][kind] = { at: entry.at, sends: entry.sends };
+        // acked: the TV answered OK to the last send (not sent again after a restart).
+        base.protect[key][kind] = { at: entry.at, sends: entry.sends, acked: entry.acked === true };
       }
     }
   }

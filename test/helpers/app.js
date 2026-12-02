@@ -27,6 +27,7 @@ export const FAST = {
   ...TIMINGS,
   connectTimeout: 500,
   loginWait: 60,
+  loginWaitLate: 400,
   loginStep: 300,
   loginSettle: 40,
   requestTimeout: 300,

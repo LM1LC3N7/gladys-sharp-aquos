@@ -12,7 +12,9 @@
 // A login refused (the TV asks "Login:" again after the password, or closes
 // the connection right after it twice in a row) stops the link: no
 // automatic attempt until the app lifts it (new credentials, or the "Check"
-// button).
+// button). A refusal needs credentials written on that connection: a
+// "Login:" coming late, before them, is a slow TV, never a refusal (the
+// connection is opened again, waiting longer for the prompt).
 //
 // The link knows nothing of Gladys: it reports to the app through `onEvent`
 // ('identified', 'up', 'update', 'down', 'failed', 'refused').
@@ -57,6 +59,8 @@ export class DeviceLink {
     this.stopped = false;
     /** The login was refused: no automatic attempt until `unblock()`. */
     this.refused = false;
+    /** The TV asked for the login after `loginWait`: the next attempts wait `loginWaitLate`. */
+    this.slowLogin = false;
     /** Connections closed right after the password, in a row. */
     this.closedAfterLogin = 0;
     this.failures = 0;
@@ -219,7 +223,12 @@ export class DeviceLink {
         now: this.now,
         timers: this.timers,
         login,
-        timings: this.timings,
+        timings: this.slowLogin
+          ? {
+              ...this.timings,
+              loginWait: Math.max(this.timings.loginWait, this.timings.loginWaitLate),
+            }
+          : this.timings,
         seq: this.seq,
         onClose: () => this.closed(session),
         onFrame: (source) => this.frame(source),
@@ -239,8 +248,15 @@ export class DeviceLink {
       // tells it is one (and that the login, if any, was taken).
       const answer = await this.query(session, 'power');
       if (answer instanceof DeviceError) {
-        if (answer.kind === ERROR_KINDS.LOGIN_REFUSED) {
+        if (
+          answer.kind === ERROR_KINDS.LOGIN_REFUSED ||
+          answer.kind === ERROR_KINDS.LOGIN_LATE ||
+          answer.kind === ERROR_KINDS.LOGIN_NEEDED
+        ) {
           throw answer;
+        }
+        if (session.lateLogin) {
+          throw new DeviceError(ERROR_KINDS.LOGIN_LATE, 'The TV asked for the login late');
         }
         if (!session.open && credentialsSent) {
           throw new DeviceError(ERROR_KINDS.CLOSED, 'Connection closed right after the login');
@@ -271,6 +287,9 @@ export class DeviceLink {
         session.onClose = undefined;
         session.close();
         this.resetSessionState();
+      }
+      if (err.kind === ERROR_KINDS.LOGIN_LATE) {
+        this.slowLogin = true;
       }
       if (err.kind === ERROR_KINDS.CLOSED && credentialsSent) {
         this.closedAfterLogin += 1;
@@ -401,6 +420,9 @@ export class DeviceLink {
     }
     this.session = undefined;
     this.stopTimers();
+    if (session.lateLogin && session.hasCredentials) {
+      this.slowLogin = true;
+    }
     const wasUp = this.connectedAt !== undefined;
     this.resetSessionState();
     if (this.stopped || !wasUp) {

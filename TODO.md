@@ -103,3 +103,7 @@ up to date at the end of every milestone.
   television, ip control.
 - **Forum**: no dedicated topic, no post from this module's work; the recap
   is posted by the lot.
+
+## Next patch
+
+- Review r2 minors (`_lots/lot26/reviews/sharp-aquos-r2.md`): LOGIN_LATE reconnects at once (`schedule(0)`, no `failures += 1`), so a held Off after a restart does not wait the 10 s backoff; reset `slowLogin` when a connection gets no prompt; tests for Unmute after Mute, `capVolume` after an Off, protective `read()`.

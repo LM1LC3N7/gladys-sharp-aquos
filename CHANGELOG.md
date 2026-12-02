@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
 ### Added
 
 - Sharp AQUOS TVs over their local IP control (TCP port 10002): one Gladys
@@ -24,3 +26,6 @@ the notes of the version's GitHub Release.
 - "Check the TVs" and "Enable power on from Gladys" (RSPW2) buttons; RSPW2
   keeps the network of the TV powered in standby and is never undone by the
   integration.
+
+[Unreleased]: https://github.com/LM1LC3N7/gladys-sharp-aquos/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/LM1LC3N7/gladys-sharp-aquos/releases/tag/v0.1.1

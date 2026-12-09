@@ -1,6 +1,6 @@
 {
   "name": "gladys-sharp-aquos",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Gladys Assistant external integration for Sharp AQUOS TVs (power, volume, mute, input, channel), over their local IP control. Unofficial, not affiliated with Sharp.",
   "type": "module",

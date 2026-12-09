@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-09
+
 ### Changed
 
 - Cover: the official logo of Sharp (with its trademark notice)
@@ -31,5 +33,6 @@ the notes of the version's GitHub Release.
   keeps the network of the TV powered in standby and is never undone by the
   integration.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-sharp-aquos/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-sharp-aquos/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/LM1LC3N7/gladys-sharp-aquos/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/LM1LC3N7/gladys-sharp-aquos/releases/tag/v0.1.1

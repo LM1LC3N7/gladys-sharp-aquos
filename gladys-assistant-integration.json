@@ -6,8 +6,8 @@
     "en": "Sharp AQUOS TVs, local: power, volume, mute, input and channel.",
     "fr": "Téléviseurs Sharp AQUOS en local : marche, volume, sourdine, entrée, chaîne."
   },
-  "version": "0.1.1",
-  "docker_image": "ghcr.io/lm1lc3n7/gladys-sharp-aquos:0.1.1",
+  "version": "0.1.2",
+  "docker_image": "ghcr.io/lm1lc3n7/gladys-sharp-aquos:0.1.2",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/LM1LC3N7/gladys-sharp-aquos/main/cover.png",
   "categories": ["multimedia"],

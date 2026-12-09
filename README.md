@@ -53,3 +53,5 @@ The tests run against a fake TV on the loopback interface
 
 Apache-2.0, see [LICENSE](LICENSE). Third-party notices:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Sharp and its logo are trademarks of Sharp Corporation. This integration is unofficial and is not affiliated with, endorsed or sponsored by Sharp Corporation.

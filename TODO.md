@@ -103,6 +103,7 @@ up to date at the end of every milestone.
   television, ip control.
 - **Forum**: no dedicated topic, no post from this module's work; the recap
   is posted by the lot.
+- Logo (2026-12-09): official, header of global.sharp (assets/common/images/logo-sharp.svg); Site Policy (global.sharp/policy-e.html, Copyright/Trademark Policy) is a general clause on the site content, no logo or brand rule; owner Sharp Corporation read there and in the footer.
 
 ## Next patch
 

@@ -14,3 +14,5 @@ Apache-2.0).
 
 The test kit copied in `test/kit/` comes from `gladys-testkit` (Apache-2.0,
 same author).
+
+Sharp and its logo are trademarks of Sharp Corporation. This integration is unofficial and is not affiliated with, endorsed or sponsored by Sharp Corporation.

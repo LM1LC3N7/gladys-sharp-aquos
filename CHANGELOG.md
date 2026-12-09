@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Changed
+
+- Cover: the official logo of Sharp (with its trademark notice)
+
 ## [0.1.1] - 2026-12-02
 
 ### Added

@@ -131,3 +131,5 @@ connection is opened again, waiting longer for the prompt.
   not take is refused with `ERR`, nothing is changed.
 - The channel uses the direct channel command `DCCH`: some models (digital
   tuners outside North America) may refuse it; Channel up / down work there.
+
+Sharp and its logo are trademarks of Sharp Corporation. This integration is unofficial and is not affiliated with, endorsed or sponsored by Sharp Corporation.

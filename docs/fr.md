@@ -149,3 +149,5 @@ longtemps.
 - La chaîne utilise la commande de chaîne directe `DCCH` : certains modèles
   (tuners numériques hors Amérique du Nord) peuvent la refuser ; Chaîne
   suivante / précédente y fonctionnent.
+
+Sharp et son logo sont des marques de Sharp Corporation. Cette intégration est non officielle, sans lien avec Sharp Corporation ni approuvée par Sharp Corporation.
